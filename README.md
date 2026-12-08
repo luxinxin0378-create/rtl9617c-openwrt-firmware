@@ -65,6 +65,8 @@ U-Boot 镜像均通过上游 `build.sh` 的完整校验（签名链、内容哈�
 
 ## 刷机前必读
 
+> 📖 **完整刷机步骤见 [`tools/刷机教程.md`](tools/刷机教程.md)**（备份 → 刷 U-Boot → Web 恢复页刷固件，含救砖流程）。
+
 1. **先确认机型与固件 profile 严格对应**，不同硬件变体（2.5G / 4GE、H10 / H01）不可混刷。
 2. RTL9617C 平台通常涉及 U-Boot / 分区布局的迁移。刷机前请务必阅读上游文档：
    - [rtl9617c-uboot](https://github.com/lyq1996/rtl9617c-uboot)（支持机型与 Web Failsafe）
