@@ -41,5 +41,5 @@
 1. R10 是 4GE 网口变体，**不可与 2.5G 变体（PT1570-H10-CU 等）混刷**。
 2. 首次部署建议先用 `-initramfs-recovery.itb` 启动，确认无线、网口正常后再刷 `sysupgrade`。
 3. 从原厂系统迁移时，用 `rtl9617c-migration-tools` 完成 U-Boot/分区布局迁移；该文件需上传到设备 `/tmp` 后执行。
-4. `rtl9617c-factory` 目前**不支持** R10，无需为 R10 生成 Factory 分区镜像。
+4. `rtl9617c-factory` 目前**不支持** R10——正常迁移时无需生成 Factory 镜像（原厂 factory 卷会随 `ubi_device` 原样保留，固件直接读取其中的 MAC / PON SN / Wi-Fi / BOSA 校准数据）。但 R10 **同样依赖** factory 卷：一旦该卷被清空（例如误点 U-Boot Web 页的「重建 UBI」、或更换 Flash），就没有现成工具重建。因此务必提前备份 `mtd4(ubi_device)`，且尽量避免执行「重建 UBI」。详见 [`tools/刷机教程.md`](tools/刷机教程.md) 第七节。
 5. 刷机有变砖风险，请务必先备份原厂的 `factory` / `ubi_device` 校准分区。
