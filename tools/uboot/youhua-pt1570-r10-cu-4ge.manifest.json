@@ -1,0 +1,39 @@
+{
+  "board": "youhua-pt1570-r10-cu-4ge",
+  "board_id": "PT1570-R10-CU-4GE",
+  "created_utc": "2026-12-08T22:53:43+00:00",
+  "stock": {
+    "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/tools/release/stocks/youhua-pt1570-r10-cu-4ge/stock-mtd0.bin",
+    "sha256": "5ee1e8f8853bd4ba8b06ac6410e421cf3bcaa0b68e994f3de853b7f86d4c01b1"
+  },
+  "bl33": {
+    "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/output/youhua-pt1570-r10-cu-4ge/bl33.bin",
+    "size": 231120,
+    "sha256": "403ad19c7027030ef8f812e16421a2e4cfdbaa7da339e9b5b0aaf9963c0e106a",
+    "budget": 477351
+  },
+  "payloads": {
+    "bl2": "ef55fb47e7b0b2a4c6118880395feebf5c72835257369fdc3dcf2eef1f2fdbcb",
+    "bl31": "94d2b5fb6e81a0026bf6428ea55b953c0b28861d8673df02f28f8dbd1ae9642c",
+    "bl33": "403ad19c7027030ef8f812e16421a2e4cfdbaa7da339e9b5b0aaf9963c0e106a"
+  },
+  "certificates": {
+    "trusted_key_cert": "18f78db7cfc485cccb43ae647ba4220ca4ce593d2f4a6b1498696996654a8e20",
+    "soc_fw_key_cert": "e7e575fe2836c14fb98441273147fed7b0ace30c8a08c3185cae653783571960",
+    "nt_fw_key_cert": "a1d9c5c4810e86f6b491f458630d216daf07fe444aca0fa52a242f689787e6b9",
+    "tb_fw_cert": "6b32db024e71f2a0ec130262208d276011c0b7418907fbe3a9120781f2948123",
+    "soc_fw_cert": "927a7e20718576a1fb8c8a56f6d9679eea0f98ccce86e3c004752f95fdf30e56",
+    "nt_fw_cert": "ba6d565fd6d75087dc695a8ea3d3a1d590c21989eb04dc5cb5a3d1cc66144b2c"
+  },
+  "outputs": {
+    "boot": {
+      "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/output/youhua-pt1570-r10-cu-4ge/youhua-pt1570-r10-cu-4ge.boot.bin",
+      "sha256": "52ae8b9d2efec27f5bdcf8ece2a24b423880febd3be23c7e6a828fcf21de5a12"
+    },
+    "fip": {
+      "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/output/youhua-pt1570-r10-cu-4ge/youhua-pt1570-r10-cu-4ge.fip.bin",
+      "sha256": "5a376a55f7009c6f7887620148f1b5524608fe9571f043da1ccbd2e2b03abdc2",
+      "note": "image[0x40000:0x100000]"
+    }
+  }
+}

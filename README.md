@@ -25,7 +25,23 @@
 | 天邑 Tianyi | TYFZA1 | 2.5G | `tianyi_tyfza1_2p5g` | 双频 Wi-Fi + WFO 硬件卸载 |
 | 友华 Youhua | PT1570-R10 | 4GE | `youhua_pt1570_r10_4ge` | 双频 Wi-Fi + WFO 硬件卸载 |
 
-> 注意：上游 `rtl9617c-uboot` / `migration-tools` 支持的 TYFCA1 全系、PT1500-H10-CT、PT1570-H10-CT 等机型，在当前 OpenWrt 源码的 `refactor` 分支中**暂无对应编译 profile**，故未提供固件。
+> 注意：上游 `rtl9617c-uboot` / `migration-tools` 支持的 TYFCA1 全系、PT1500-H10-CT、PT1570-H10-CT 等机型，在当前 OpenWrt 源码的 `refactor` 分支中**暂无对应编译 profile**，故未提供固件。但这些机型的 **U-Boot 引导镜像**已在 [`tools/uboot/`](tools/uboot/) 中提供。
+
+## 刷机工具
+
+本仓库 [`tools/`](tools/) 目录收录了刷机/迁移所需的工具，均来自原作者仓库的官方 Release 或按上游源码编译：
+
+| 文件 | 来源 | 架构 / 用法 |
+|---|---|---|
+| `rtl9617c-migration-tools` | [官方 Release v0.4.0](https://github.com/lyq1996/rtl9617c-migration-tools/releases/tag/v0.4.0) | aarch64 静态二进制，上传到设备 `/tmp` 执行；内置 5.10 / 6.18 内核模块与全部机型配置（含 PT1570-R10-CU-4GE） |
+| `rtl9617c-factory` | [官方 Release v1.0](https://github.com/lyq1996/rtl9617c-factory/releases/tag/v1.0) | x86_64 Linux（musl 静态），在电脑上处理原厂分区镜像、生成 Factory 分区 |
+| `tools/uboot/*.boot.bin` | [rtl9617c-uboot](https://github.com/lyq1996/rtl9617c-uboot) 源码编译（commit `9aa547f8`） | 完整 mtd0 引导镜像，正常 U-Boot 刷写路径；8 个机型/版本 |
+| `tools/uboot/*.fip.bin` | 同上 | FIP 槽镜像，用于 BL2 Xmodem `F` 救砖恢复 |
+| `tools/uboot/*.manifest.json` | 同上 | 每个镜像的输入/输出 SHA-256 清单 |
+
+U-Boot 镜像均通过上游 `build.sh` 的完整校验（签名链、内容哈希、与原厂备份的字节比对，全部 `ALL CHECKS PASSED`）。
+
+关于 **PT1570-R10 的上游支持情况**，见 [`PT1570-R10-SUPPORT.md`](PT1570-R10-SUPPORT.md)。
 
 ## 固件文件说明
 
@@ -64,6 +80,8 @@
 ```sh
 sha256sum -c sha256sums.txt
 ```
+
+U-Boot 镜像的逐项校验清单见各 `tools/uboot/*.manifest.json`；命令行工具的官方校验值见 `tools/factory-sha256sums.txt`。
 
 ## 免责声明
 

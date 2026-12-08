@@ -8,3 +8,25 @@ c3da1d69b3f222f948d3e137b3cf4f9cd6a7138b28108ee22a9922ebf468c420  openwrt-rtl961
 6da2af1d87f4fb847b8fc1044c20892caef66ac277690e02d950002eab92f4da  openwrt-rtl9617c-generic-youhua_pt1570_h10_cu_2p5g-squashfs-sysupgrade.itb
 f3c4694c9bf45ae944ff6357610c13ac04e42c98fb4636c4ed86bc7f4e3a1f7c  openwrt-rtl9617c-generic-youhua_pt1570_r10_4ge-initramfs-recovery.itb
 68b1398b45d5bec428c875274c230b41a222fec620b1ba098539bbc970d096d0  openwrt-rtl9617c-generic-youhua_pt1570_r10_4ge-squashfs-sysupgrade.itb
+
+# 刷机工具 (tools/)
+628ed870e07782ad57b053eb535db23df0d55710ae008bd0f8cea5dec6373a18  tools/rtl9617c-migration-tools
+71651c11e44ad3eb0b475ef00071931a1a9d1df5c2d1e7df169c80fca16e7a92  tools/rtl9617c-factory
+
+# U-Boot 镜像 (tools/uboot/)
+ad01839637b81f407bd4cb1f6d6e433829d15ff978859162cf049642f7b93499  tools/uboot/tianyi-tyfca1-v1.0.4.boot.bin
+2d201718650271d1da633a7f235640f2066170563003049c48f21f365bdd81a0  tools/uboot/tianyi-tyfca1-v1.0.5.boot.bin
+0a9b2fade2d57f55cb18c07d168db5e67f9c522bad16fa2c1abc3fe840d808f9  tools/uboot/tianyi-tyfza1-v1.0.4.boot.bin
+a18b329881e478737aa3a1fcf0bd37eb83880de89a9f673c64753bba533ec38c  tools/uboot/tianyi-tyfza1-v1.0.5.boot.bin
+acfba1590798e6fefd3e93e51c7e71d55a9446a826ef94a7724b26823b3ea842  tools/uboot/youhua-pt1500-h10-ct-2p5g.boot.bin
+314163c271801863be2c9b9f3ca80cf081ed0f0cd34462017c9a0f2b1e6f2260  tools/uboot/youhua-pt1570-h10-ct-2p5g.boot.bin
+38616dc3b863af26f3c46a7f8d5525fb68aee65a1f9916e569ee9ef0cb40f769  tools/uboot/youhua-pt1570-h10-cu-2p5g.boot.bin
+52ae8b9d2efec27f5bdcf8ece2a24b423880febd3be23c7e6a828fcf21de5a12  tools/uboot/youhua-pt1570-r10-cu-4ge.boot.bin
+8b0aceaa409a897f0186e452b0c48c4f143d607d44e3273dbb0439d561629f11  tools/uboot/tianyi-tyfca1-v1.0.4.fip.bin
+ce53b5e61652d491eeeb582f3311d6de5e915c479414a17f623a57fbd71843e1  tools/uboot/tianyi-tyfca1-v1.0.5.fip.bin
+f2dac9ba593a14eb55ab79e7a4ade746a104f77908837676099e53a68c83794e  tools/uboot/tianyi-tyfza1-v1.0.4.fip.bin
+1c7f90c3fc2ac50cba57ef33aaa8178f976ad2615991a3bf37bccc7292fe9855  tools/uboot/tianyi-tyfza1-v1.0.5.fip.bin
+f4d924a58accf823d75151902b7b7d2516eca3cde24c67a559082e4183ff7a61  tools/uboot/youhua-pt1500-h10-ct-2p5g.fip.bin
+57a2597ee5de2b97bab8816464c7fb16987165f04958f0c0f34a164fc0cbdf40  tools/uboot/youhua-pt1570-h10-ct-2p5g.fip.bin
+bbd2d77273424220d5c355029a0d3869343717461e352097d4b8c5ce9b02262d  tools/uboot/youhua-pt1570-h10-cu-2p5g.fip.bin
+5a376a55f7009c6f7887620148f1b5524608fe9571f043da1ccbd2e2b03abdc2  tools/uboot/youhua-pt1570-r10-cu-4ge.fip.bin

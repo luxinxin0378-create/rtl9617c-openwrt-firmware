@@ -1,0 +1,39 @@
+{
+  "board": "tianyi-tyfca1-v1.0.4",
+  "board_id": "TYFCA1 V1.0.4",
+  "created_utc": "2026-12-08T22:54:36+00:00",
+  "stock": {
+    "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/tools/release/stocks/tianyi-tyfca1-v1.0.4/stock-mtd0.bin",
+    "sha256": "6854f82d8e930c0747686cc3ecee19f944b401e4b6cf881b2e97c517a47befd5"
+  },
+  "bl33": {
+    "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/output/tianyi-tyfca1-v1.0.4/bl33.bin",
+    "size": 231232,
+    "sha256": "adb0f17ff6eb33a597a1ff8353ad0a3295a8b8ba60ed20ab0eb96d1fd2972022",
+    "budget": 466646
+  },
+  "payloads": {
+    "bl2": "b04b7abaad152f5708d8aff216a0765b5bef4f726beeda1c5f199376c8434934",
+    "bl31": "1f6444e2244fd19af655132aaaa1758a81798dd5c851fbe46e85567f915c7db9",
+    "bl33": "adb0f17ff6eb33a597a1ff8353ad0a3295a8b8ba60ed20ab0eb96d1fd2972022"
+  },
+  "certificates": {
+    "trusted_key_cert": "07281be02daf0847d0064343db12822cd912b8c25601cbf47d44bcc6e5284454",
+    "soc_fw_key_cert": "239da3d515f975a64d59ca709388483c4199ca4f1bc007127d44337d72a79002",
+    "nt_fw_key_cert": "16f2d35749b41eaa706fa8208ccb8439f312432c4e5cdae6c097a766c55f7109",
+    "tb_fw_cert": "557c8d36ffc34eca3ec8601f06e70a5cab9b498aa940f5a31eef2635ec7e1557",
+    "soc_fw_cert": "56abcf27bb686aad08835bc182f9244f9328b5a58663f5eede190dbedbc40866",
+    "nt_fw_cert": "47451d15c3932a3739e7694cf71f35e74474f8593ceecd8812b4629d5d69504c"
+  },
+  "outputs": {
+    "boot": {
+      "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/output/tianyi-tyfca1-v1.0.4/tianyi-tyfca1-v1.0.4.boot.bin",
+      "sha256": "ad01839637b81f407bd4cb1f6d6e433829d15ff978859162cf049642f7b93499"
+    },
+    "fip": {
+      "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/output/tianyi-tyfca1-v1.0.4/tianyi-tyfca1-v1.0.4.fip.bin",
+      "sha256": "8b0aceaa409a897f0186e452b0c48c4f143d607d44e3273dbb0439d561629f11",
+      "note": "image[0x40000:0x100000]"
+    }
+  }
+}
