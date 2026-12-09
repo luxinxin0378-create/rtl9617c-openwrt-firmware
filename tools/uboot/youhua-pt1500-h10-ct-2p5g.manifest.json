@@ -1,38 +1,38 @@
 {
   "board": "youhua-pt1500-h10-ct-2p5g",
   "board_id": "PT1500-H10-CT-2P5G",
-  "created_utc": "2026-12-08T22:55:08+00:00",
+  "created_utc": "2026-12-09T13:36:40+00:00",
   "stock": {
     "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/tools/release/stocks/youhua-pt1500-h10-ct-2p5g/stock-mtd0.bin",
     "sha256": "fe56d8072895becc5111e98560c74e66e8f1b359980282bc2ab4f9aeb37fbd3d"
   },
   "bl33": {
     "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/output/youhua-pt1500-h10-ct-2p5g/bl33.bin",
-    "size": 231184,
-    "sha256": "fd0911c94b5eca68790fd097f11bf5842e273275298a572df5418b6c62afe39f",
+    "size": 231344,
+    "sha256": "e68eca60bfd128ee177b6c25a325c3f8fdc6c7e863c25b94b0f8829104640693",
     "budget": 459961
   },
   "payloads": {
     "bl2": "ef55fb47e7b0b2a4c6118880395feebf5c72835257369fdc3dcf2eef1f2fdbcb",
     "bl31": "94d2b5fb6e81a0026bf6428ea55b953c0b28861d8673df02f28f8dbd1ae9642c",
-    "bl33": "fd0911c94b5eca68790fd097f11bf5842e273275298a572df5418b6c62afe39f"
+    "bl33": "e68eca60bfd128ee177b6c25a325c3f8fdc6c7e863c25b94b0f8829104640693"
   },
   "certificates": {
-    "trusted_key_cert": "33d1ac9fe2926ab0ba4e8a5f087680d88a6b14e624079c076b589552f3974dd7",
-    "soc_fw_key_cert": "9d42d417e02edc1757954322989a2f3f1227ff07155d8960897458246fc71749",
-    "nt_fw_key_cert": "c78f7f64d112b33bab536960c65dbb52209b360513d37ca6f69483c173224883",
-    "tb_fw_cert": "7f76f39b7aef49f61cc038a9fca36458b14153e8fdcb0316ddac4a2bff0b623f",
-    "soc_fw_cert": "fdc63a09becddafcab647b0d79baf743155b31a4587ffb49d4ca8377e1c8d6b7",
-    "nt_fw_cert": "f8bffc366e531ec57c30a3196676ed26c60d090e26ca9e2767aaf31e0ee21687"
+    "trusted_key_cert": "b0aa9dec469f6463197f4e887dbbfca77dd7448242f573adc261ef4665c084f6",
+    "soc_fw_key_cert": "f92cde81f14fe87f1534b8733ce2b4cea8c88fb8ddeaf2a72d15171dc5691a54",
+    "nt_fw_key_cert": "9c3783a54344bdf60104103f85975ef102dacd60a01d1f2b67396a59f6a80d12",
+    "tb_fw_cert": "cb3885103f3c1d97af0ed97d27d6eb212fb7d72e3b434b1916e0abde15a8b7ad",
+    "soc_fw_cert": "77a54417f27c4528d3d8f63602970f7b7cb3fab701995ac855420583de850efb",
+    "nt_fw_cert": "499113b2ed3723ab30ba364f28af5d73b03864d4ee5ad9600adbe1959a3711f0"
   },
   "outputs": {
     "boot": {
       "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/output/youhua-pt1500-h10-ct-2p5g/youhua-pt1500-h10-ct-2p5g.boot.bin",
-      "sha256": "acfba1590798e6fefd3e93e51c7e71d55a9446a826ef94a7724b26823b3ea842"
+      "sha256": "050e6eb608180e8c4dcefbf544adf93a0bbdf272b7889fb600991c71b22902d9"
     },
     "fip": {
       "file": "/root/openwrt-build/tools-src/rtl9617c-uboot/output/youhua-pt1500-h10-ct-2p5g/youhua-pt1500-h10-ct-2p5g.fip.bin",
-      "sha256": "f4d924a58accf823d75151902b7b7d2516eca3cde24c67a559082e4183ff7a61",
+      "sha256": "bc6c94427ff2fff8a19826b599b8f95551a05fc2ddbd30050324d8a0f78808d6",
       "note": "image[0x40000:0x100000]"
     }
   }
