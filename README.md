@@ -74,8 +74,24 @@ U-Boot 镜像均通过上游 `build.sh` 的完整校验（签名链、内容哈�
 | 编译日期 | 2026-12-10 |
 | 管理界面语言 | **默认简体中文（`zh_cn`，强制，不随浏览器语言变化）**；如需英文可在 LuCI「System → System → Language」手动切换 |
 | 默认预置组件 | PON 控制、QoS、PE 硬件卸载、LuCI（Argon 主题 + 中文包）、网络调试工具、透明代理相关内核模块 |
-| 内置插件 | **ddns-go、ddnsto、Adblock-Fast（轻量去广告）、OpenClash（不含内核）、PassWall（仅 Xray 内核）** 已编译进固件，刷机即用 |
-| 关于内核 | OpenClash 需自行放置 clash/meta 内核到 `/etc/openclash/core/`；PassWall 已内置 Xray 单内核 |
+| 内置插件 | 见下方「内置插件清单」（随每次编译自动同步） |
+| 关于内核 | 见下方「内置插件清单」说明 |
+
+<!-- PLUGINS_BEGIN -->
+### 内置插件清单
+
+> 下列插件已编译进固件，刷机即用。本清单由编译配置自动生成，每次发布固件时同步更新。
+
+| 插件 | 功能 |
+|---|---|
+| PassWall | 代理工具客户端（LuCI 界面） |
+| OpenClash | 代理工具客户端（LuCI 界面） |
+| Adblock-Fast | 轻量 DNS 去广告（黑名单拦截） |
+| ddns-go | 动态域名解析 DDNS |
+| ddnsto | 内网穿透 / 远程访问 |
+
+**关于代理内核**：PassWall 已内置代理内核：**Xray**。 OpenClash **不含** clash/meta 内核，需自行放置内核文件到 `/etc/openclash/core/`。
+<!-- PLUGINS_END -->
 
 ## 刷机前必读
 
