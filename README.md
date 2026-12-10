@@ -48,6 +48,10 @@
 
 U-Boot 镜像均通过上游 `build.sh` 的完整校验（签名链、内容哈希、与原厂备份的字节比对，全部 `ALL CHECKS PASSED`）。
 
+### 附加插件（`tools/plugins/`）
+
+[`tools/plugins/`](tools/plugins/) 提供 **ddns-go、ddnsto、AdGuard Home** 三个常用插件的独立安装包（含 LuCI 界面），按需安装、不改变固件本身。注意本固件使用 **apk** 包管理器，安装用 `apk add`（不是 `opkg`）。详见 [`tools/plugins/README.md`](tools/plugins/README.md)。
+
 关于 **PT1570-R10 的上游支持情况**，见 [`PT1570-R10-SUPPORT.md`](PT1570-R10-SUPPORT.md)。
 
 ## 固件文件说明

@@ -41,6 +41,14 @@ bf39bfce8a5822935f01ab2837d7dbefe483e396656d395576a2bcab7035ddd2  tools/uboot/yo
 239bdcc837427cfbb44ac4c256c6bbaa26d55d49e9f0c06a533db5f3f197444a  tools/uboot/youhua-pt1570-r10-cu-4ge.boot.bin
 40bd5651d88b0c9b449e01287b0bca776ab16f84af0bb4b4adea0c8cf8d4c702  tools/uboot/youhua-pt1570-r10-cu-4ge.fip.bin
 
+# === 附加插件 apk (tools/plugins/) ===
+f03110e075c745650eac01d2057c6321e9592774ae38a4ae4dc334e2bbca1ed3  tools/plugins/adguardhome-1.0.1-r1.apk
+c5d8c66ac7a230df3a8a838ac5a0577aea1ba0d5ddb24c1b8ccf1a67ee112571  tools/plugins/ddns-go-6.17.8-r1.apk
+f44b9e8eca8a90f98b9642b00681df4083d15950136fd79c2f9a4a26f2f10a32  tools/plugins/ddnsto-4.2.2~aa64-r1.apk
+ae429177c18767923a067aad2940ce389bf4ff2aa2a0922ddc4a5cb2887674fa  tools/plugins/luci-app-adguardhome-26.341.30446~60bc915.apk
+e102d71f323ddf72a7dbadd492b26814ee64f63aa64efdb9c3919a787e22982d  tools/plugins/luci-app-ddns-go-1.6.8-r20261027.apk
+57f386c0815b66636f1429534d550d666e6fcb700c6de600a8c2d10a30d11576  tools/plugins/luci-app-ddnsto-4.2.2-r3.apk
+
 # === 归档旧固件 (archive/, 版本 r0-fe6378c) ===
 b6d2d4197c9373ee6efb946d109136c863ea1866e5373c6069d19061c9033b20  archive/openwrt-rtl9617c-generic-tianyi_tyfza1_2p5g-initramfs-recovery.itb
 ac8c271352538713f05019db70be0843db67e83561370bbd656a598225b9450e  archive/openwrt-rtl9617c-generic-tianyi_tyfza1_2p5g-squashfs-sysupgrade.itb
