@@ -1,0 +1,375 @@
+name: Build RTL9617C OpenWrt 固件
+
+# 云端拉取 lyq1996/rtl9617c-openwrt refactor 源码，复现本地已验证配置：
+#   8 机型 matrix 并行编译 + 缓存；内置 PON/QoS/PE/FXS 硬件加速、Argon 主题、
+#   强制中文(zh_cn)、5 插件(ddns-go/ddnsto/Adblock-Fast/OpenClash/PassWall) +
+#   QModem(4G/5G 模组 + 完整 USB 驱动)。全部固件汇总发布到单一 Release。
+
+env:
+  BUILD_ROOT: /workdir
+  CACHE_ROOT: /workdir/openwrt
+  SOURCE_REPO: https://github.com/lyq1996/rtl9617c-openwrt.git
+  SOURCE_SLUG: rtl9617c-openwrt
+  UPSTREAM_REF: refactor
+  TZ: Asia/Shanghai
+  FORCE_UNSAFE_CONFIGURE: 1
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: "机型（all=全部8款）"
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - pt1500-h10
+          - pt1500-h01
+          - pt1570-h10-cu
+          - pt1570-r10
+          - tyfza1-2p5g
+          - tyfza1-4ge
+          - tyfza1-2p5g-asic
+          - tyfza1-4ge-asic
+      ignore_cache:
+        description: "忽略缓存强制重编"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+      upload_release:
+        description: "固件发布到 Release"
+        required: false
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+  schedule:
+    - cron: "0 18 * * 0"
+  push:
+    branches: [main]
+    paths:
+      - "configs/**"
+      - "scripts/**"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: rtl9617c-openwrt-firmware-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Resolve device matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+      release_tag: ${{ steps.set.outputs.release_tag }}
+    steps:
+      - name: Resolve matrix
+        id: set
+        env:
+          SELECTED: ${{ inputs.device || 'all' }}
+        run: |
+          set -euo pipefail
+          ALL='[
+            {"key":"pt1500-h10","profile":"youhua_pt1500_h10_2p5g","name":"友华 PT1500-H10 2.5G"},
+            {"key":"pt1500-h01","profile":"youhua_pt1500_h01_2p5g","name":"友华 PT1500-H01 2.5G"},
+            {"key":"pt1570-h10-cu","profile":"youhua_pt1570_h10_cu_2p5g","name":"友华 PT1570-H10-CU 2.5G"},
+            {"key":"pt1570-r10","profile":"youhua_pt1570_r10_4ge","name":"友华 PT1570-R10 4GE"},
+            {"key":"tyfza1-2p5g","profile":"tianyi_tyfza1_2p5g","name":"天邑 TYFZA1 2.5G FPGA"},
+            {"key":"tyfza1-4ge","profile":"tianyi_tyfza1_4ge","name":"天邑 TYFZA1 4GE FPGA"},
+            {"key":"tyfza1-2p5g-asic","profile":"tianyi_tyfza1_2p5g_asic","name":"天邑 TYFZA1 2.5G ASIC"},
+            {"key":"tyfza1-4ge-asic","profile":"tianyi_tyfza1_4ge_asic","name":"天邑 TYFZA1 4GE ASIC"}
+          ]'
+          MATRIX=$(echo "$ALL" | jq -c --arg d "$SELECTED" \
+            '{include: [.[] | select($d == "all" or .key == $d)]}')
+          if [ "$(echo "$MATRIX" | jq -r '.include | length')" -eq 0 ]; then
+            echo "::error::未知机型 $SELECTED"; exit 1
+          fi
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=firmware-$(date +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - name: Checkout build repo
+        uses: actions/checkout@v4
+        with:
+          path: build-repo
+
+      - name: Free disk, swap and dependencies
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
+                      /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          sudo swapoff -a || true
+          sudo sysctl vm.swappiness=10 || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rsync gawk bison flex unzip zip curl wget \
+            build-essential libncurses-dev python3 python3-setuptools file ccache \
+            libssl-dev zlib1g-dev qemu-user-bin binutils || true
+          # 默认 awk 切到 gawk（OpenWrt 部分脚本依赖 gawk 特性）
+          sudo update-alternatives --set awk /usr/bin/gawk 2>/dev/null || true
+          df -h /
+
+      - name: Prepare Rust target for RTL9617C
+        run: |
+          # rtl9617c-pon-control 是 Rust 包，预装 musl target 避免首次编译卡住
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal || true
+          source "$HOME/.cargo/env" 2>/dev/null || true
+          rustup target add aarch64-unknown-linux-musl 2>/dev/null || true
+          rustc --version 2>/dev/null || true
+
+      - name: Clone upstream source
+        run: |
+          set -euo pipefail
+          sudo mkdir -p "$BUILD_ROOT"
+          sudo chown "$USER":"$USER" "$BUILD_ROOT"
+          cd "$BUILD_ROOT"
+          git clone "$SOURCE_REPO" -b "$UPSTREAM_REF" --single-branch --depth=1 openwrt
+          echo "上游提交: $(cd openwrt && git rev-parse HEAD)"
+
+      - name: Compute cache keys
+        id: cache-key
+        run: |
+          set -euo pipefail
+          cd "$CACHE_ROOT"
+          COMMIT=$(git rev-parse HEAD)
+          SAFE_REF=$(printf '%s' "$UPSTREAM_REF" | tr -c 'A-Za-z0-9._-' '-')
+          CFG_HASH=$(sha256sum "$GITHUB_WORKSPACE/build-repo/configs/common.config" \
+                     "$GITHUB_WORKSPACE/build-repo/configs/${{ matrix.profile }}.config" \
+                     "$GITHUB_WORKSPACE/build-repo/scripts/setup-feeds.sh" \
+                     "$GITHUB_WORKSPACE/build-repo/scripts/prepare-config.sh" \
+                     | sha256sum | cut -c1-12)
+          echo "commit=${COMMIT}" >> "$GITHUB_OUTPUT"
+          echo "key=rtl9617c-${SOURCE_SLUG}-${SAFE_REF}-${COMMIT:0:10}-${{ matrix.key }}-${CFG_HASH}" >> "$GITHUB_OUTPUT"
+          echo "restore=rtl9617c-${SOURCE_SLUG}-${SAFE_REF}-${{ matrix.key }}-" >> "$GITHUB_OUTPUT"
+          echo "dl-key=rtl9617c-${SOURCE_SLUG}-dl-${SAFE_REF}-$(date +%Y%W)" >> "$GITHUB_OUTPUT"
+          echo "dl-restore=rtl9617c-${SOURCE_SLUG}-dl-${SAFE_REF}-" >> "$GITHUB_OUTPUT"
+
+      - name: Restore caches
+        if: ${{ inputs.ignore_cache != 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          key: ${{ steps.cache-key.outputs.key }}
+          restore-keys: ${{ steps.cache-key.outputs.restore }}
+          path: |
+            ${{ env.CACHE_ROOT }}/.ccache
+            ${{ env.CACHE_ROOT }}/staging_dir/host*
+            ${{ env.CACHE_ROOT }}/staging_dir/tool*
+
+      - name: Restore dl cache
+        if: ${{ inputs.ignore_cache != 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          key: ${{ steps.cache-key.outputs.dl-key }}
+          restore-keys: ${{ steps.cache-key.outputs.dl-restore }}
+          path: ${{ env.CACHE_ROOT }}/dl
+
+      - name: Setup feeds
+        run: |
+          cd "$CACHE_ROOT"
+          bash "$GITHUB_WORKSPACE/build-repo/scripts/setup-feeds.sh"
+
+      - name: Prepare configuration
+        run: |
+          cd "$CACHE_ROOT"
+          bash "$GITHUB_WORKSPACE/build-repo/scripts/prepare-config.sh" \
+            "${{ matrix.profile }}" "$CACHE_ROOT"
+
+      - name: Download sources
+        run: |
+          cd "$CACHE_ROOT"
+          export CURL_OPTIONS="--connect-timeout 30 --max-time 600 --retry 5"
+          for i in 1 2 3; do
+            make download -j8 && break
+            echo "download 重试 $i/3"
+          done
+          # 兜底：单个包重试
+          make download -j1 V=s || true
+
+      - name: Compile firmware
+        id: compile
+        run: |
+          set -o pipefail
+          cd "$CACHE_ROOT"
+          JOBS=$(awk -v p="$(nproc)" '/^MemAvailable:/{m=int($2/2097152)+1} END{print m<p?m:p}' /proc/meminfo)
+          JOBS=$(( JOBS < 1 ? 1 : JOBS ))
+          export CCACHE_DIR="$PWD/.ccache"
+          export CCACHE_MAXSIZE=3G
+          echo "开始编译 (${JOBS} 线程)，机型: ${{ matrix.profile }}"
+          LOGDIR="$GITHUB_WORKSPACE/build-repo/build-logs"
+          mkdir -p "$LOGDIR"; : > "$LOGDIR/build.log"
+          try_build() {
+            local tag="$1"; shift
+            echo "::group::make $* [$tag]"
+            make "$@" 2>&1 | tee -a "$LOGDIR/build.log"
+            local rc=${PIPESTATUS[0]}
+            echo "::endgroup::"
+            return "$rc"
+          }
+          if try_build "j${JOBS}" -j"${JOBS}"; then
+            echo "多线程编译成功"
+          elif try_build "j1" -j1; then
+            echo "单线程编译成功"
+          else
+            FAILED_SUB=$(grep -oE 'ERROR: [^ ]+ failed to build' "$LOGDIR/build.log" \
+              | tail -1 | sed 's/^ERROR: //; s/ failed to build$//' || true)
+            case "$FAILED_SUB" in
+              target/linux) VERBOSE_TARGET="target/linux/install" ;;
+              package/*)    VERBOSE_TARGET="$FAILED_SUB/compile" ;;
+              *)            VERBOSE_TARGET="" ;;
+            esac
+            if [ -n "$VERBOSE_TARGET" ]; then
+              make -j1 V=s "$VERBOSE_TARGET" >> "$LOGDIR/build.log" 2>&1 || true
+            fi
+            tail -60 "$LOGDIR/build.log"
+          fi
+          FIRMWARE_DIR=bin/targets/rtl9617c/generic
+          ITB_COUNT=$(find "$FIRMWARE_DIR" -maxdepth 1 -name '*.itb' -type f 2>/dev/null | wc -l)
+          if [ "$ITB_COUNT" -lt 1 ]; then
+            echo "::group::失败定位"
+            grep -nE '(^|[[:space:]])(ERROR:|error:|\*\*\* .*Error [0-9]+)|no such package|Image too big' \
+              "$LOGDIR/build.log" | tail -40 || true
+            tail -40 "$LOGDIR/build.log" || true
+            echo "::endgroup::"
+            echo "::error::未找到固件产物"; exit 1
+          fi
+          echo "固件产物: ${ITB_COUNT} 个 .itb"
+          echo "status=success" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-${{ matrix.key }}-${{ github.run_id }}
+          path: build-repo/build-logs/
+          if-no-files-found: ignore
+
+      - name: Save caches
+        if: ${{ !cancelled() && steps.compile.outputs.status == 'success' && inputs.ignore_cache != 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          key: ${{ steps.cache-key.outputs.key }}
+          path: |
+            ${{ env.CACHE_ROOT }}/.ccache
+            ${{ env.CACHE_ROOT }}/staging_dir/host*
+            ${{ env.CACHE_ROOT }}/staging_dir/tool*
+
+      - name: Save dl cache
+        if: ${{ !cancelled() && steps.compile.outputs.status == 'success' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          key: ${{ steps.cache-key.outputs.dl-key }}
+          path: ${{ env.CACHE_ROOT }}/dl
+
+      - name: Upload firmware artifact
+        if: ${{ steps.compile.outputs.status == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fw-${{ matrix.key }}
+          path: ${{ env.CACHE_ROOT }}/bin/targets/rtl9617c/generic/*.itb
+          if-no-files-found: error
+
+  release:
+    name: Publish unified Release
+    needs: [prepare, build]
+    if: ${{ inputs.upload_release != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout build repo
+        uses: actions/checkout@v4
+        with:
+          path: build-repo
+
+      - name: Download all firmware artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: fw-*
+          path: firmware
+          merge-multiple: true
+
+      - name: Verify & checksum
+        id: verify
+        run: |
+          set -euo pipefail
+          cd firmware
+          COUNT=$(find . -maxdepth 1 -name '*.itb' | wc -l)
+          echo "固件总数: ${COUNT}"
+          [ "$COUNT" -ge 1 ] || { echo "::error::无固件可发布"; exit 1; }
+          sha256sum *.itb > sha256sums.txt
+          cat sha256sums.txt
+
+      - name: Generate plugin list from common.config
+        id: plugins
+        run: |
+          set -euo pipefail
+          CFG=build-repo/configs/common.config
+          rows=""
+          add() { grep -qE "^CONFIG_PACKAGE_${2}=y" "$CFG" && rows="${rows}| ${1} | ${3} |\n"; }
+          add "PassWall" "luci-app-passwall" "代理工具（Xray 内核）"
+          add "OpenClash" "luci-app-openclash" "代理工具（内核需自行放置）"
+          add "Adblock-Fast" "adblock-fast" "轻量 DNS 去广告"
+          add "AdGuard Home" "adguardhome" "全功能 DNS 去广告"
+          add "ddns-go" "ddns-go" "动态域名 DDNS"
+          add "ddnsto" "ddnsto" "内网穿透"
+          add "QModem" "luci-app-qmodem-next" "4G/5G 模组拨号 + USB 驱动"
+          {
+            echo "### 内置插件清单"
+            echo ""
+            echo "| 插件 | 功能 |"
+            echo "|---|---|"
+            printf "%b" "$rows"
+            echo ""
+            echo "> 固件默认简体中文（zh_cn，强制）+ Argon 主题。FPGA 与 ASIC 固件不可混刷。"
+          } > plugin-list.md
+          cat plugin-list.md
+
+      - name: Generate release notes
+        run: |
+          {
+            echo "## RTL9617C OpenWrt 固件 ${{ needs.prepare.outputs.release_tag }}"
+            echo ""
+            echo "来源：[lyq1996/rtl9617c-openwrt](https://github.com/lyq1996/rtl9617c-openwrt) refactor 分支自动云编译。"
+            echo "每个机型含 sysupgrade（升级）与 initramfs-recovery（救砖）两个镜像。"
+            echo ""
+            cat plugin-list.md
+            echo ""
+            echo "### 校验"
+            echo '```'
+            cat firmware/sha256sums.txt
+            echo '```'
+            echo ""
+            echo "详见 README.md / tools/刷机教程.md；PT1570-R10 刷机前请备份 mtd4 校准数据。"
+          } > release.txt
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ needs.prepare.outputs.release_tag }}
+          name: RTL9617C OpenWrt 固件 ${{ needs.prepare.outputs.release_tag }}
+          body_path: release.txt
+          make_latest: true
+          prerelease: false
+          fail_on_unmatched_files: false
+          files: |
+            firmware/*.itb
+            firmware/sha256sums.txt
+            build-repo/README.md
+            build-repo/PT1570-R10-SUPPORT.md
+            build-repo/tools/刷机教程.md
