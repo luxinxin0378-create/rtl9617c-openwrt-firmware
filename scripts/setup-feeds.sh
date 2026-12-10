@@ -6,7 +6,10 @@ set -euo pipefail
 echo "========== 1. 写入 feeds.conf =========="
 cat > feeds.conf <<'EOF'
 src-git packages https://github.com/openwrt/packages.git
-src-git luci https://github.com/openwrt/luci.git
+# LuCI 使用 ImmortalWrt 25.12：其概览页 10_system.js 已内置 getCPUInfo 调用，
+# rpcd ucode/luci 主脚本也实现了 getCPUInfo/getTempInfo 接口，配合 autocore
+# 即可在「架构」行显示 CPU 频率与温度。
+src-git luci https://github.com/immortalwrt/luci.git;openwrt-25.12
 src-git routing https://github.com/openwrt/routing.git
 src-git telephony https://github.com/openwrt/telephony.git
 src-git video https://github.com/openwrt/video.git
@@ -26,7 +29,22 @@ for i in 1 2 3; do
 done
 ./scripts/feeds install -a
 
-echo "========== 3. 补装多包 Makefile 未被自动链接的核心包 =========="
+echo "========== 3. 加入 autocore（提供 /sbin/cpuinfo + rpcd 温度/频率接口）=========="
+# autocore 位于 coolsnowwolf/lede 的 package/lean/autocore，不是独立 feed。
+# 直接 sparse clone 这一个包目录到 package/autocore —— OpenWrt 编译会自动扫描
+# package/ 下的 Makefile，无需 feeds 索引（避免 feeds 扫描器对多变体 eval 写法的误判）。
+if [ ! -f package/autocore/Makefile ]; then
+  TMP_AC=$(mktemp -d)
+  git clone --depth=1 --filter=blob:none --sparse \
+    https://github.com/coolsnowwolf/lede.git "$TMP_AC/lede"
+  ( cd "$TMP_AC/lede" && git sparse-checkout set package/lean/autocore )
+  mkdir -p package/autocore
+  cp -r "$TMP_AC/lede/package/lean/autocore/." package/autocore/
+  rm -rf "$TMP_AC"
+fi
+echo "autocore 已就位: $(ls package/autocore/ | tr '\n' ' ')"
+
+echo "========== 4. 补装多包 Makefile 未被自动链接的核心包 =========="
 # feeds install 对某些多包子包（如 v2ray-geodata 的 geoip/geosite）不会自动建链接，手动补
 P=package/feeds/passwallpkgs
 [ -d feeds/passwallpkgs/v2ray-geodata ] && ln -sfn ../../../feeds/passwallpkgs/v2ray-geodata "$P/v2ray-geodata"

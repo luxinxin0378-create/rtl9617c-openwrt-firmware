@@ -22,7 +22,9 @@ LUCI_CFG_CANDIDATES=(
 )
 for lf in "${LUCI_CFG_CANDIDATES[@]}"; do
   if [ -f "$lf" ]; then
-    sed -i "s/option lang 'auto'/option lang 'zh_cn'/" "$lf"
+    # 官方 luci 用 `option lang 'auto'`（带引号），ImmortalWrt 25.12 用 `option lang auto`
+    # （不带引号），两种写法都要兼容，否则强制中文会失效。
+    sed -i "s/option lang 'auto'/option lang 'zh_cn'/; s/option lang auto/option lang 'zh_cn'/" "$lf"
     echo "已改写: $lf -> $(grep 'option lang' "$lf")"
   fi
 done
@@ -56,7 +58,7 @@ N=$(grep -c '^CONFIG_TARGET_rtl9617c_generic_DEVICE_.*=y' .config || true)
 # 关键插件校验（defconfig 后真实生效）
 for p in luci-app-qmodem-next qmodem luci-app-passwall luci-app-openclash \
          ddns-go ddnsto adblock-fast luci-app-rtl9617c-pe luci-app-rtl9617c-pon \
-         luci-app-rtl9617c-fxs luci-app-rtl9617c-qos-v2; do
+         luci-app-rtl9617c-fxs luci-app-rtl9617c-qos-v2 autocore-arm; do
   grep -q "^CONFIG_PACKAGE_${p}=y" .config || echo "::warning::${p} 未在最终配置中启用"
 done
 # 内核：只要 Xray + USB 驱动

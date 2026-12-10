@@ -2,7 +2,8 @@ name: Build RTL9617C OpenWrt 固件
 
 # 云端拉取 lyq1996/rtl9617c-openwrt refactor 源码，复现本地已验证配置：
 #   8 机型 matrix 并行编译 + 缓存；内置 PON/QoS/PE/FXS 硬件加速、Argon 主题、
-#   强制中文(zh_cn)、5 插件(ddns-go/ddnsto/Adblock-Fast/OpenClash/PassWall) +
+#   强制中文(zh_cn)、状态页架构行显示 CPU 频率/温度（ImmortalWrt luci + autocore）、
+#   5 插件(ddns-go/ddnsto/Adblock-Fast/OpenClash/PassWall) +
 #   QModem(4G/5G 模组 + 完整 USB 驱动)。全部固件汇总发布到单一 Release。
 
 env:
@@ -334,7 +335,7 @@ jobs:
             echo "|---|---|"
             printf "%b" "$rows"
             echo ""
-            echo "> 固件默认简体中文（zh_cn，强制）+ Argon 主题。FPGA 与 ASIC 固件不可混刷。"
+            echo "> 固件默认简体中文（zh_cn，强制）+ Argon 主题；状态页「架构」行直接显示实时 CPU 频率与温度（autocore）。FPGA 与 ASIC 固件不可混刷。"
           } > plugin-list.md
           cat plugin-list.md
 
