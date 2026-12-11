@@ -10,15 +10,18 @@ echo.
 
 cd /d "%~dp0"
 
-rem ---- 查找 ubi_device 备份文件 ----
+rem ---- 查找 ubi_device 备份文件（按优先级，排除输出文件 factory.bin）----
 set "DEVICE="
-for %%F in (*ubi_device*.bin *mtd4*.bin *.bin) do (
-    if /I not "%%F"=="rtl9617c-factory.exe" (
-        set "DEVICE=%%F"
-        goto :found
+rem 优先级 1: 文件名含 ubi_device
+for %%F in (*ubi_device*.bin) do if "!DEVICE!"=="" set "DEVICE=%%F"
+rem 优先级 2: 文件名含 mtd4
+for %%F in (*mtd4*.bin) do if "!DEVICE!"=="" set "DEVICE=%%F"
+rem 优先级 3: 兜底任意 bin，但排除本工具生成的输出 factory.bin
+if "!DEVICE!"=="" (
+    for %%F in (*.bin) do (
+        if /I not "%%F"=="factory.bin" if "!DEVICE!"=="" set "DEVICE=%%F"
     )
 )
-:found
 
 if "%DEVICE%"=="" (
     echo [错误] 当前目录没有找到备份文件。
