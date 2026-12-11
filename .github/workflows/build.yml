@@ -320,7 +320,8 @@ jobs:
           set -euo pipefail
           CFG=build-repo/configs/common.config
           rows=""
-          add() { grep -qE "^CONFIG_PACKAGE_${2}=y" "$CFG" && rows="${rows}| ${1} | ${3} |\n"; }
+          # 注意：未选中的插件 grep 返回 1，必须吞掉，否则 set -e 会让发布步骤整体失败
+          add() { grep -qE "^CONFIG_PACKAGE_${2}=y" "$CFG" && rows="${rows}| ${1} | ${3} |\n" || true; }
           add "PassWall" "luci-app-passwall" "代理工具（Xray 内核）"
           add "OpenClash" "luci-app-openclash" "代理工具（内核需自行放置）"
           add "Adblock-Fast" "adblock-fast" "轻量 DNS 去广告"
