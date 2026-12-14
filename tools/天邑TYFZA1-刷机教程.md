@@ -1,6 +1,7 @@
 # 天邑 TYFZA1 系列刷机教程
 
-> 适用机型：**TYFZA1 2.5G / TYFZA1 4GE**（含 FPGA 与 ASIC 两种硬件版本）。
+> 适用机型：**TYFZA1 4GE**（4× 千兆口，无 2.5G 口）为主，兼含 TYFZA1 2.5G（1× 2.5G + 3× GE）。
+> 4GE 版没有 2.5G 口，不存在"2.5G 口刷机不可用"的问题——**4 个千兆口随便插一个**即可。
 > 依据原作者 [lyq1996](https://github.com/lyq1996) 的 `rtl9617c-uboot` / `rtl9617c-migration-tools` / `rtl9617c-factory` 官方文档与源码整理。
 > **刷机有变砖风险。操作前务必备份 `mtd0`、`env`、`env2`、`ubi_device` 全部分区，并自行承担后果。**
 
@@ -8,26 +9,26 @@
 
 ## 〇、动手前必须知道的三件事
 
-### 1. ⚠️ 刷机阶段 2.5G 口用不了，插千兆口
+### 1. 网口：4GE 版插任意口，2.5G 版别插 2.5G 口
 
-上游 U-Boot README 原文：**"The 2.5G external PHY is currently unsupported"**（U-Boot 没有 RTL8221B 2.5G PHY 驱动，移植版不稳定）。
+**TYFZA1 4GE（4× GE，无 2.5G 口）**：刷机全程 4 个千兆口**任意插一个**，没有限制。
 
-天邑 TYFZA1 2.5G 的网口布局是 **1× 2.5G（lan1）+ 3× GE（lan2/lan3/lan4）**：
+仅 **2.5G 版**（1× 2.5G lan1 + 3× GE lan2/3/4）有此限制——上游 U-Boot README：**"The 2.5G external PHY is currently unsupported"**（U-Boot 无 RTL8221B 驱动）：
 
 | 阶段 | 2.5G 口 (lan1) | 千兆口 (lan2/3/4) |
 |---|---|---|
 | 迁移工具（原厂系统下） | 可用 | 可用 |
-| U-Boot Web 恢复页 | ❌ **不可用**（无驱动） | ✅ 用这个 |
+| U-Boot Web 恢复页 | ❌ 不可用（无驱动） | ✅ 用这个 |
 | OpenWrt 系统内 | ✅ 可用 | ✅ 可用 |
-
-**刷机全程（备份、刷 U-Boot 后进 Web 页刷固件）都插 lan2/lan3/lan4 任意一个千兆口。**
 
 ### 2. 分清 FPGA 版和 ASIC 版（固件不可混刷）
 
 | 硬件版本 | 判断依据 | 固件 profile |
 |---|---|---|
-| **FPGA 版** | 设备标签 V1.0.4 | `tianyi_tyfza1_2p5g` / `tianyi_tyfza1_4ge` |
-| **ASIC 版** | 设备标签 V1.0.5 及以上（UMM1001M 硬连线 OLT、LED 引脚映射不同） | `tianyi_tyfza1_2p5g_asic` / `tianyi_tyfza1_4ge_asic` |
+| **FPGA 版** | 设备标签 V1.0.4 | 4GE: `tianyi_tyfza1_4ge`；2.5G: `tianyi_tyfza1_2p5g` |
+| **ASIC 版** | 设备标签 V1.0.5 及以上（UMM1001M 硬连线 OLT、LED 引脚映射不同） | 4GE: `tianyi_tyfza1_4ge_asic`；2.5G: `tianyi_tyfza1_2p5g_asic` |
+
+**你手里的 4GE：先看标签硬件版本 → V1.0.4 刷 `tianyi_tyfza1_4ge`，V1.0.5+ 刷 `tianyi_tyfza1_4ge_asic`。**
 
 **看设备背面标签的硬件版本号选固件**，FPGA 与 ASIC 固件互刷会 LED 异常/不启动。
 
@@ -45,10 +46,10 @@
 |---|---|
 | U-Boot（迁移用） | `tools/uboot/tianyi-tyfza1-v1.0.4.boot.bin` 或 `-v1.0.5.boot.bin` |
 | 救砖用 FIP | 同名 `.fip.bin` |
-| FPGA 2.5G 固件 | `openwrt-...-tianyi_tyfza1_2p5g-{squashfs-sysupgrade,initramfs-recovery}.itb` |
-| FPGA 4GE 固件 | `openwrt-...-tianyi_tyfza1_4ge-...itb` |
-| ASIC 2.5G 固件 | `openwrt-...-tianyi_tyfza1_2p5g_asic-...itb` |
-| ASIC 4GE 固件 | `openwrt-...-tianyi_tyfza1_4ge_asic-...itb` |
+| **FPGA 4GE 固件**（V1.0.4） | `openwrt-...-tianyi_tyfza1_4ge-{squashfs-sysupgrade,initramfs-recovery}.itb` |
+| **ASIC 4GE 固件**（V1.0.5+） | `openwrt-...-tianyi_tyfza1_4ge_asic-...itb` |
+| FPGA 2.5G 固件（V1.0.4） | `openwrt-...-tianyi_tyfza1_2p5g-...itb` |
+| ASIC 2.5G 固件（V1.0.5+） | `openwrt-...-tianyi_tyfza1_2p5g_asic-...itb` |
 | 迁移工具 | `tools/rtl9617c-migration-tools`（aarch64 静态，上传设备运行） |
 | Factory 工具 | `tools/rtl9617c-factory`（x86_64，电脑上跑，**官方支持 TYFZA1**） |
 
@@ -135,8 +136,8 @@ USB-TTL 串口线（115200），BL2 Xmodem 流程：
 **Q：Wi-Fi 功率异常？**
 factory 校准卷丢了，按第三节从你的 `ubi_device` 备份重建并导入。
 
-**Q：2.5G 口在 OpenWrt 里也没起来？**
-刷的是 4GE 固件所致（4GE 无 2.5G PHY），换 `*_2p5g` 对应变体固件。
+**Q：我是 4GE，教程里说的"2.5G 口不可用"跟我有关吗？**
+无关。4GE 版没有 2.5G 口，4 个千兆口刷机随便插。那条限制只针对 2.5G 版的 lan1。
 
 ---
 
